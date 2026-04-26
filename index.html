@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeMaster — Тренажёр печати</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        darkMode: 'class',
+        theme: {
+            extend: {
+                fontFamily: {
+                    mono: ['JetBrains Mono', 'monospace'],
+                    sans: ['Inter', 'sans-serif'],
+                }
+            }
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="main.js" defer></script>
+</head>
+<body class="font-sans min-h-screen">
+
+    <div class="dark:bg-slate-950 bg-white min-h-screen dark:text-slate-200 text-slate-800">
+        <div class="max-w-4xl mx-auto px-4 py-6">
+
+            <!-- Top Bar -->
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-xl font-bold dark:text-white text-slate-900">TypeMaster</h1>
+                </div>
+                <button onclick="toggleTheme()" class="p-2 rounded-lg dark:bg-slate-800 bg-slate-100 hover:dark:bg-slate-700 hover:bg-slate-200 transition-colors" title="Сменить тему">
+                    <span id="themeIcon">🌙</span>
+                </button>
+            </div>
+
+            <!-- Mode Tabs -->
+            <div class="flex gap-1 dark:bg-slate-800 bg-slate-100 rounded-lg p-1 mb-4 w-fit">
+                <button onclick="setMode('text')" id="tabText"
+                    class="px-4 py-2 rounded-md text-sm font-medium transition-colors">
+                    📝 Текст
+                </button>
+                <button onclick="setMode('code')" id="tabCode"
+                    class="px-4 py-2 rounded-md text-sm font-medium transition-colors">
+                    💻 Код
+                </button>
+            </div>
+
+            <!-- Language Selector (hidden for text mode) -->
+            <div id="langSelector" class="hidden mb-4">
+                <div class="flex flex-wrap gap-1.5" id="langButtons"></div>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="flex items-center gap-6 mb-4 text-sm">
+                <div class="text-center">
+                    <div class="dark:text-slate-500 text-slate-400 text-xs uppercase tracking-wide">WPM</div>
+                    <div id="statWpm" class="text-2xl font-bold dark:text-indigo-400 text-indigo-600 font-mono">0</div>
+                </div>
+                <div class="w-px h-8 dark:bg-slate-700 bg-slate-200"></div>
+                <div class="text-center">
+                    <div class="dark:text-slate-500 text-slate-400 text-xs uppercase tracking-wide">Точность</div>
+                    <div id="statAcc" class="text-2xl font-bold dark:text-emerald-400 text-emerald-600 font-mono">100%</div>
+                </div>
+                <div class="w-px h-8 dark:bg-slate-700 bg-slate-200"></div>
+                <div class="text-center">
+                    <div class="dark:text-slate-500 text-slate-400 text-xs uppercase tracking-wide">Время</div>
+                    <div id="statTime" class="text-2xl font-bold dark:text-amber-400 text-amber-600 font-mono">0:00</div>
+                </div>
+                <div class="w-px h-8 dark:bg-slate-700 bg-slate-200"></div>
+                <div class="text-center">
+                    <div class="dark:text-slate-500 text-slate-400 text-xs uppercase tracking-wide">Ошибки</div>
+                    <div id="statErrors" class="text-2xl font-bold dark:text-red-400 text-red-500 font-mono">0</div>
+                </div>
+                <div class="flex-1"></div>
+                <button onclick="restart()" class="px-3 py-1.5 rounded-md text-xs font-medium dark:bg-slate-800 bg-slate-100 dark:text-slate-400 text-slate-500 hover:dark:bg-slate-700 hover:bg-slate-200 transition-colors">
+                    ↻ Заново
+                </button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="h-1.5 dark:bg-slate-800 bg-slate-100 rounded-full mb-4 overflow-hidden">
+                <div id="progressBar" class="h-full bg-indigo-500 rounded-full transition-all duration-150" style="width:0%"></div>
+            </div>
+
+            <!-- Typing Area -->
+            <div id="textDisplay"
+                class="font-mono text-base leading-relaxed dark:bg-slate-900 bg-slate-50 border dark:border-slate-700 border-slate-200 rounded-xl p-5 mb-4 min-h-[140px] max-h-[350px] overflow-y-auto select-none cursor-text"
+                onclick="focusInput()">
+            </div>
+
+            <p class="dark:text-slate-500 text-slate-400 text-xs text-center mb-2">
+                Начните печатать прямо здесь · Tab = табуляция · Backspace = стереть
+            </p>
+
+            <input type="text" id="hiddenInput"
+                class="fixed opacity-0 pointer-events-none"
+                tabindex="0"
+                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+            <!-- Results (hidden) -->
+            <div id="results" class="hidden dark:bg-slate-900 bg-slate-50 border dark:border-slate-700 border-slate-200 rounded-xl p-6 mb-4">
+                <h2 class="text-lg font-bold dark:text-white text-slate-900 mb-4 text-center">Результат</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                    <div class="text-center p-3 dark:bg-slate-800 bg-white rounded-lg">
+                        <div id="resWpm" class="text-3xl font-bold dark:text-indigo-400 text-indigo-600 font-mono">0</div>
+                        <div class="text-xs dark:text-slate-400 text-slate-500">WPM</div>
+                    </div>
+                    <div class="text-center p-3 dark:bg-slate-800 bg-white rounded-lg">
+                        <div id="resAcc" class="text-3xl font-bold dark:text-emerald-400 text-emerald-600 font-mono">0%</div>
+                        <div class="text-xs dark:text-slate-400 text-slate-500">Точность</div>
+                    </div>
+                    <div class="text-center p-3 dark:bg-slate-800 bg-white rounded-lg">
+                        <div id="resTime" class="text-3xl font-bold dark:text-amber-400 text-amber-600 font-mono">0:00</div>
+                        <div class="text-xs dark:text-slate-400 text-slate-500">Время</div>
+                    </div>
+                    <div class="text-center p-3 dark:bg-slate-800 bg-white rounded-lg">
+                        <div id="resErr" class="text-3xl font-bold dark:text-red-400 text-red-500 font-mono">0</div>
+                        <div class="text-xs dark:text-slate-400 text-slate-500">Ошибки</div>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <span id="resRating" class="text-4xl font-black dark:text-indigo-400 text-indigo-600"></span>
+                    <p id="resRatingText" class="text-sm dark:text-slate-400 text-slate-500 mt-1"></p>
+                </div>
+                <div class="flex justify-center gap-3 mt-4">
+                    <button onclick="restart()" class="px-5 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors">Заново</button>
+                    <button onclick="newExercise()" class="px-5 py-2 rounded-lg dark:bg-slate-800 bg-slate-100 dark:text-slate-300 text-slate-600 text-sm font-medium hover:dark:bg-slate-700 hover:bg-slate-200 transition-colors">Новое задание</button>
+                </div>
+            </div>
+
+            <!-- History -->
+            <details class="dark:bg-slate-900 bg-slate-50 border dark:border-slate-700 border-slate-200 rounded-xl">
+                <summary class="px-5 py-3 cursor-pointer text-sm font-medium dark:text-slate-300 text-slate-600 select-none">📋 История тренировок</summary>
+                <div id="historyList" class="px-5 pb-4 max-h-52 overflow-y-auto text-sm"></div>
+            </details>
+
+        </div>
+    </div>
+
+</body>
+</html>
