@@ -2724,7 +2724,7 @@ class Node<T> {
 }`
 ]
 };
-
+// ========== TEXT TEMPLATES ===========
 const textTemplates = [
   "The quick brown fox jumps over the lazy dog near the riverbank while the sun sets behind the mountains.",
   "Programming is the art of telling another human what one wants the computer to do. It is both science and creativity.",
@@ -3036,7 +3036,7 @@ function startIfNeeded() {
     timer = setInterval(updateTimer, 200);
   }
 }
-
+// function for backspace
 function processBackspace() {
   if (pos > 0) {
     pos--;
@@ -3054,7 +3054,7 @@ function processBackspace() {
   renderText();
   updateStats();
 }
-
+// function for TAB
 function handleCodeTab() {
   const expected = text[pos];
   if (expected === '\t') {
@@ -3153,7 +3153,7 @@ function finishExercise() {
   document.getElementById('resAcc').textContent = acc + '%';
   document.getElementById('resTime').textContent = `${m}:${s.toString().padStart(2, '0')}`;
   document.getElementById('resErr').textContent = errors;
-
+  // Rating 
   let rating, ratingText;
   if (wpm >= 100) { rating = 'S+'; ratingText = 'Невероятно! Вы мастер печати!'; }
   else if (wpm >= 80) { rating = 'S'; ratingText = 'Превосходная скорость!'; }
@@ -3161,7 +3161,7 @@ function finishExercise() {
   else if (wpm >= 40) { rating = 'B'; ratingText = 'Хороший результат!'; }
   else if (wpm >= 25) { rating = 'C'; ratingText = 'Средний результат'; }
   else { rating = 'D'; ratingText = 'Нужно больше практики'; }
-
+  // Update rating
   document.getElementById('resRating').textContent = rating;
   document.getElementById('resRatingText').textContent = ratingText;
 
