@@ -2878,7 +2878,6 @@ function setMode(m) {
   updateTabs();
   newExercise();
 }
-
 function updateTabs() {
   const t1 = document.getElementById('tabText');
   const t2 = document.getElementById('tabCode');
@@ -2891,7 +2890,6 @@ function updateTabs() {
   t1.className = `px-4 py-2 rounded-md text-sm font-medium transition-colors ${activeCls}`;
   t2.className = `px-4 py-2 rounded-md text-sm font-medium transition-colors ${inactiveCls}`;
 }
-
 function selectLanguage(l) {
   lang = l;
   document.querySelectorAll('.lang-btn').forEach(b => {
@@ -2919,6 +2917,7 @@ function getRandomText() {
   if (mode === 'text') {
     return textTemplates[Math.floor(Math.random() * textTemplates.length)];
   }
+  
   const t = code[lang];
   return t[Math.floor(Math.random() * t.length)];
 }
@@ -2957,6 +2956,7 @@ function renderText() {
   let html = '';
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
+    
     const display = ch === ' ' ? '␣' : escapeHtml(ch);
     const displaySpace = ch === ' ' ? '&nbsp;' : display;
 
@@ -2999,7 +2999,6 @@ function escapeHtml(ch) {
 // ===================== INPUT HANDLING =====================
 function handleKey(e) {
   if (finished) return;
-
   // Ignore modifier keys, function keys, etc.
   if (e.key.length > 1 && e.key !== 'Backspace' && e.key !== 'Tab' && e.key !== 'Enter') return;
 
@@ -3219,6 +3218,7 @@ function renderHistory() {
     </div>`;
   }).join('');
 }
+
 
 // ===================== CONFETTI =====================
 function spawnConfetti() {
